@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>xz 27</title>
+  <meta name="description" content="xz 27 game site">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 class="logo">xz<span>27</span></h1>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+      <button class="ghost" id="tabMode" type="button" aria-pressed="false"
+        title="Open every game in its own tab.">New tab: Off</button>
+      <button class="ghost" id="debugMode" type="button" aria-pressed="false"
+        title="Shows error messages if a game breaks.">Show errors: Off</button>
+      <button class="ghost" id="refresh" type="button" title="Re-read lists from GitHub">Refresh</button>
+    </div>
+  </header>
+
+  <div class="sources" id="sources" role="group" aria-label="Game sources"></div>
+  <p class="notice" id="notice" role="alert"></p>
+  <p class="count" id="count" aria-live="polite"></p>
+  <main>
+    <div id="status" class="status">Loading games…</div>
+    <div id="grid" class="grid"></div>
+  </main>
+  <footer class="foot"><button class="linkbtn" id="adminOpen" type="button">My games &amp; sources</button></footer>
+  <div id="player"><iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; microphone; camera" allowfullscreen></iframe></div>
+  <div id="overlay" role="status">Loading game…</div>
+
+  <div id="tabAsk" class="modal" role="dialog" aria-modal="true" aria-labelledby="tabAskTitle">
+    <div class="sheet">
+      <div class="sheethead"><h2 id="tabAskTitle">Open in a new tab?</h2></div>
+      <p style="margin:0 0 18px;line-height:1.45">This game requires its own tab to function properly.</p>
+      <div class="row">
+        <button class="solid" id="tabAskOpen" type="button">Open in new tab</button>
+        <button class="ghost" id="tabAskHere" type="button">Play here anyway</button>
+        <button class="ghost" id="tabAskCancel" type="button">Cancel</button>
+      </div>
+      <p id="tabAskMsg" style="min-height:1.2em;margin:12px 0 0;color:#ff8fa3"></p>
+    </div>
+  </div>
+
+  <div id="admin" class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="sheet">
+      <div class="sheethead">
+        <h2 id="adminTitle">My games &amp; sources</h2>
+        <button class="ghost" id="adminClose" type="button">Close</button>
+      </div>
+
+      <p class="intro">Games you upload here are saved in <b>this browser only</b> (they are not shared with other visitors). To share games with everyone, add a GitHub repo as a source or put it in <code>sources.json</code>.</p>
+      <div id="adminPanel">
+        <ul class="alist" id="adminList"></ul>
+        <div class="stack">
+          <input id="newUrl" type="url" placeholder="https://github.com/user/repo/tree/main/games" aria-label="GitHub repo URL">
+          <input id="newLabel" type="text" placeholder="Name for the tab (optional)" aria-label="Tab name" maxlength="40">
+          <div class="row">
+            <button class="solid" id="addBtn" type="button">Add source</button>
+            <button class="ghost danger" id="resetBtn" type="button">Reset to defaults</button>
+          </div>
+        </div>
+
+        <h3>Add a single HTML game</h3>
+        <div class="stack">
+          <input id="gName" type="text" placeholder="Game name" aria-label="Game name" maxlength="60">
+          <div class="row">
+            <button class="ghost" id="gPick" type="button">Choose .html file</button>
+            <input id="gFile" class="vh" type="file" accept=".html,.htm,text/html" tabindex="-1" aria-label="HTML file">
+            <span class="hint" id="gFileInfo"></span>
+          </div>
+          <textarea id="gCode" rows="4" spellcheck="false" placeholder="…or paste HTML code here" aria-label="Pasted HTML code"></textarea>
+          <button class="solid" id="gAdd" type="button">Add HTML game</button>
+        </div>
+
+        <h3>Upload a game folder</h3>
+        <div class="stack">
+          <input id="fName" type="text" placeholder="Game name" aria-label="Game folder name" maxlength="60">
+          <div class="row">
+            <button class="ghost" id="fPick" type="button">Choose folder</button>
+            <input id="fFiles" class="vh" type="file" webkitdirectory multiple tabindex="-1" aria-label="Game folder">
+            <span class="hint" id="fInfo"></span>
+          </div>
+          <p class="hint" style="margin:0">Pick the root folder containing your game files. Limit 75 MB.</p>
+          <button class="solid" id="fAdd" type="button">Add game folder</button>
+        </div>
+
+        <h3>Add a Python game</h3>
+        <div class="stack">
+          <input id="pName" type="text" placeholder="Game name" aria-label="Python game name" maxlength="60">
+          <div class="row">
+            <button class="ghost" id="pPick" type="button">Choose .py file</button>
+            <input id="pFile" class="vh" type="file" accept=".py,text/x-python,text/plain" tabindex="-1" aria-label="Python file">
+            <span class="hint" id="pFileInfo"></span>
+          </div>
+          <textarea id="pCode" rows="4" spellcheck="false" placeholder="…or paste Python code here" aria-label="Pasted Python code"></textarea>
+          <button class="solid" id="pAdd" type="button">Add Python game</button>
+        </div>
+
+        <h3>Add a Flash (.swf) game</h3>
+        <div class="stack">
+          <input id="flashName" type="text" placeholder="Game name" aria-label="Flash game name" maxlength="60">
+          <div class="row">
+            <button class="ghost" id="flashPick" type="button">Choose .swf file</button>
+            <input id="flashFile" class="vh" type="file" accept=".swf,application/x-shockwave-flash" tabindex="-1" aria-label="Flash file">
+            <span class="hint" id="flashFileInfo"></span>
+          </div>
+          <p class="hint" style="margin:0">Emulated directly in-browser using Ruffle WebAssembly. Limit 25 MB.</p>
+          <button class="solid" id="flashAdd" type="button">Add Flash game</button>
+        </div>
+
+        <ul class="alist" id="customList" style="margin-top:16px"></ul>
+      </div>
+      <p id="adminMsg" role="status"></p>
+    </div>
+  </div>
+
+  <script src="runners.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
