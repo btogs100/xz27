@@ -10,7 +10,7 @@ var $ = function (id) { return document.getElementById(id); };
 /* ------------------------------------------------------------------ */
 
 var LS_SOURCES = 'xz27_sources';
-var LS_LIST = 'xz27_list_';
+var LS_LIST = 'xz27_list2_';
 var LIST_CACHE_MS = 6 * 60 * 60 * 1000;
 var MAX_BYTES = 75 * 1024 * 1024;
 var MAX_FLASH = 25 * 1000 * 1000;
@@ -238,20 +238,22 @@ function getGames(src, force) {
     var best = {};
     paths.forEach(function (path) {
       if (path.indexOf(prefix) !== 0) return;
-      if (!/\.html?$/i.test(path)) return;
+      var type = /\.html?$/i.test(path) ? 'html' : /\.swf$/i.test(path) ? 'swf' : /\.py$/i.test(path) ? 'py' : null;
+      if (!type) return;
       var rel = path.slice(prefix.length).split('/');
       var k, score;
       if (rel.length === 1) {
-        k = rel[0].replace(/\.html?$/i, '');
+        k = rel[0].replace(/\.(html?|swf|py)$/i, '');
         score = 0;
       } else {
         k = rel[0];
         var isRootIndex = rel.length === 2 && /^index\.html?$/i.test(rel[1]);
         score = isRootIndex ? 1 : rel.length + 1;
       }
-      if (!best[k] || score < best[k].score) best[k] = { name: prettify(k), path: path, score: score };
+      if (type !== 'html') k = type + ':' + k;   // a .swf/.py never replaces an .html game of the same name
+      if (!best[k] || score < best[k].score) best[k] = { name: prettify(k.replace(/^(swf|py):/, '')), path: path, type: type, score: score };
     });
-    var games = Object.keys(best).map(function (k) { return { name: best[k].name, path: best[k].path }; })
+    var games = Object.keys(best).map(function (k) { return { name: best[k].name, path: best[k].path, type: best[k].type }; })
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
     lsSet(key, JSON.stringify({ t: Date.now(), games: games }));
     return games;
@@ -619,6 +621,20 @@ function buildGame(s, g) {
     });
   }
   var src = normalize(s.src);
+  if (g.type === 'swf') {
+    checkGamePath(src, g.path);
+    return fetch(rawUrl(src, g.path)).then(function (r) {
+      if (!r.ok) throw new Error('Could not load game (' + r.status + ').');
+      return r.blob();
+    }).then(function (b) { return { html: flashRunnerHtml(g.name, URL.createObjectURL(b)) }; });
+  }
+  if (g.type === 'py') {
+    checkGamePath(src, g.path);
+    return fetch(rawUrl(src, g.path)).then(function (r) {
+      if (!r.ok) throw new Error('Could not load game (' + r.status + ').');
+      return r.text();
+    }).then(function (code) { return { html: pythonRunnerHtml(g.name, code) }; });
+  }
   return loadRepoGame(src, g.path).then(function (html) { return { html: html }; });
 }
 

@@ -16,6 +16,7 @@ Visitors can also add their own repos from **My games & sources** (saved in thei
 - **No admin password.** A password in front-end code can't protect anything, so it was removed.
   Games you upload (HTML, folder, Python, Flash) are stored in *your own browser* (IndexedDB), not shared with other visitors.
   To share a game with everyone, add it to a GitHub repo and list that repo in `sources.json`.
+- Repos can contain `.html` games, `.swf` Flash games and `.py` Python games; they show up automatically.
 - Python games run with Pyodide, Flash games with Ruffle (both loaded from jsDelivr).
 
 ## Files
